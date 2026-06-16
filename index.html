@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Quiz Wizard - AI Quiz Generator</title>
+    <meta name="description" content="Generate highly customized, interactive quizzes on any topic instantly using the Google Gemini AI API. Built with vanilla HTML, CSS, and JS.">
+    
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Decorative Glowing Background Orbs -->
+    <div class="bg-orb orb-1" aria-hidden="true"></div>
+    <div class="bg-orb orb-2" aria-hidden="true"></div>
+    <div class="bg-orb orb-3" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- Main Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">✨</span>
+                <h1>Gemini Quiz Wizard</h1>
+            </div>
+            <button id="reset-key-btn" class="icon-btn tooltip" aria-label="Reset API Key" style="display: none;">
+                <span class="btn-text">🔑 Reset Key</span>
+                <span class="tooltip-text">Remove saved API key and enter a new one</span>
+            </button>
+        </header>
+
+        <main id="main-content">
+            <!-- VIEW 1: API KEY VIEW -->
+            <section id="api-key-view" class="card-view active">
+                <div class="card-header">
+                    <h2>Welcome to the Quiz Wizard</h2>
+                    <p class="subtitle">To get started, enter your Gemini API Key. Your key is saved locally in your browser and used only to communicate directly with Google's APIs.</p>
+                </div>
+                
+                <form id="api-key-form" class="form-group">
+                    <div class="input-wrapper">
+                        <label for="gemini-api-key">Gemini API Key</label>
+                        <div class="input-with-icon">
+                            <input type="password" id="gemini-api-key" placeholder="AIzaSy..." required autocomplete="off">
+                            <button type="button" id="toggle-key-visibility" class="toggle-visibility" aria-label="Toggle password visibility">👁️</button>
+                        </div>
+                        <span class="help-text">Don't have a key? Get one from the <a href="https://aistudio.google.com/" target="_blank" rel="noopener">Google AI Studio</a>.</span>
+                    </div>
+                    
+                    <button type="submit" id="submit-key-btn" class="btn primary-btn">
+                        <span>Validate &amp; Continue</span>
+                        <span class="arrow">→</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- VIEW 2: QUIZ CONFIGURATION VIEW -->
+            <section id="config-view" class="card-view">
+                <div class="card-header">
+                    <h2>Configure Your Quiz</h2>
+                    <p class="subtitle">Describe your topic or paste source text to generate a custom quiz using Gemini AI.</p>
+                </div>
+
+                <form id="quiz-config-form">
+                    <!-- Topic Field -->
+                    <div class="input-wrapper">
+                        <label for="quiz-topic">Quiz Topic / Subject</label>
+                        <input type="text" id="quiz-topic" placeholder="e.g., JavaScript Closures, Renaissance Art, Quantum Physics" required>
+                        <div class="suggestions">
+                            <button type="button" class="tag-suggestion">JavaScript Closures</button>
+                            <button type="button" class="tag-suggestion">Space Exploration</button>
+                            <button type="button" class="tag-suggestion">World War II</button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Context Textarea (Collapsible) -->
+                    <div class="accordion-section">
+                        <button type="button" id="toggle-context-btn" class="accordion-header">
+                            <span>📄 Optional: Generate quiz from your own text</span>
+                            <span class="accordion-icon">▼</span>
+                        </button>
+                        <div id="context-container" class="accordion-content">
+                            <label for="quiz-context" class="sr-only">Paste source text here</label>
+                            <textarea id="quiz-context" rows="6" placeholder="Paste articles, notes, code snippet, or any textual context here (up to 10,000 characters). Gemini will base the quiz questions strictly on this content."></textarea>
+                            <div class="char-counter"><span id="current-char-count">0</span> / 10,000</div>
+                        </div>
+                    </div>
+
+                    <!-- Configuration Grid -->
+                    <div class="config-grid">
+                        <!-- Difficulty selection -->
+                        <div class="input-wrapper">
+                            <label>Difficulty Level</label>
+                            <div class="segmented-control" role="radiogroup" aria-label="Difficulty Level">
+                                <label class="segment-label">
+                                    <input type="radio" name="difficulty" value="Easy" checked>
+                                    <span class="segment-btn">Easy</span>
+                                </label>
+                                <label class="segment-label">
+                                    <input type="radio" name="difficulty" value="Medium">
+                                    <span class="segment-btn">Medium</span>
+                                </label>
+                                <label class="segment-label">
+                                    <input type="radio" name="difficulty" value="Hard">
+                                    <span class="segment-btn">Hard</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Number of Questions -->
+                        <div class="input-wrapper">
+                            <label for="question-count">Number of Questions</label>
+                            <div class="range-container">
+                                <input type="range" id="question-count" min="5" max="20" step="5" value="10">
+                                <span id="question-count-val" class="badge">10 Questions</span>
+                            </div>
+                        </div>
+
+                        <!-- Quiz Mode -->
+                        <div class="input-wrapper">
+                            <label for="quiz-mode">Quiz Mode</label>
+                            <select id="quiz-mode" class="custom-select">
+                                <option value="practice">Practice Mode (Instant Feedback &amp; Explanations)</option>
+                                <option value="exam">Exam Mode (Graded at the End)</option>
+                            </select>
+                        </div>
+
+                        <!-- Timer Settings -->
+                        <div class="input-wrapper">
+                            <label for="quiz-timer">Time Limit</label>
+                            <select id="quiz-timer" class="custom-select">
+                                <option value="0">No Timer</option>
+                                <option value="30">30 seconds per question</option>
+                                <option value="60" selected>60 seconds per question</option>
+                                <option value="120">2 minutes per question</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="generate-quiz-btn" class="btn primary-btn pulse-glow">
+                        <span>Generate Quiz</span>
+                        <span class="sparkle">⚡</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- VIEW 3: LOADING VIEW -->
+            <section id="loading-view" class="card-view centering">
+                <div class="loader-container">
+                    <div class="glowing-spinner" aria-hidden="true">
+                        <div class="spinner-core"></div>
+                    </div>
+                    <div class="brain-icon">🧠</div>
+                </div>
+                <h2>Weaving Your Quiz...</h2>
+                <p class="subtitle" id="loading-subtitle">Gemini is parsing inputs and crafting high-quality questions.</p>
+                
+                <!-- Loading Progress Steps -->
+                <ul class="progress-steps">
+                    <li id="step-1" class="step active">Analyzing topic and materials...</li>
+                    <li id="step-2" class="step">Drafting balanced multiple-choice questions...</li>
+                    <li id="step-3" class="step">Formulating clear explanations...</li>
+                    <li id="step-4" class="step">Polishing visual interactive experience...</li>
+                </ul>
+            </section>
+
+            <!-- VIEW 4: QUIZ GAMEPLAY VIEW -->
+            <section id="quiz-view" class="card-view">
+                <!-- Quiz Progress Bar Header -->
+                <div class="quiz-progress-header">
+                    <div class="progress-info">
+                        <span id="quiz-q-number" class="bold-highlight">Question 1 of 10</span>
+                        <span id="quiz-topic-indicator" class="topic-tag">Topic</span>
+                    </div>
+                    <div class="timer-area" id="timer-area">
+                        <span class="timer-icon">⏳</span>
+                        <span id="timer-display" class="timer-countdown">00:00</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="quiz-progress-bar" class="progress-bar-fill" style="width: 10%;"></div>
+                </div>
+
+                <!-- Active Question Container -->
+                <div class="question-container">
+                    <h3 id="question-text">Loading question...</h3>
+                    
+                    <div id="options-container" class="options-grid">
+                        <!-- Buttons rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Explanation/Feedback Panel (Revealed in Practice Mode) -->
+                <div id="feedback-panel" class="feedback-panel hidden">
+                    <div class="feedback-header">
+                        <span id="feedback-icon" class="feedback-icon"></span>
+                        <h4 id="feedback-title">Correct!</h4>
+                    </div>
+                    <p id="feedback-explanation">Explanation text goes here...</p>
+                </div>
+
+                <!-- Navigation Footer -->
+                <div class="quiz-footer">
+                    <button id="skip-question-btn" class="btn outline-btn">Skip Question</button>
+                    <button id="next-question-btn" class="btn primary-btn disabled" disabled>Next Question</button>
+                </div>
+            </section>
+
+            <!-- VIEW 5: RESULTS VIEW -->
+            <section id="results-view" class="card-view">
+                <div class="results-header">
+                    <h2>Quiz Completed!</h2>
+                    <p class="subtitle" id="results-topic">Topic Name Here</p>
+                </div>
+
+                <!-- Score Dashboard -->
+                <div class="results-dashboard">
+                    <!-- Circular Score Gauge -->
+                    <div class="gauge-container">
+                        <svg class="score-gauge" viewBox="0 0 120 120">
+                            <circle class="gauge-bg" cx="60" cy="60" r="54" />
+                            <circle id="gauge-fill" class="gauge-fill" cx="60" cy="60" r="54" style="stroke-dasharray: 339.292; stroke-dashoffset: 339.292;" />
+                        </svg>
+                        <div class="gauge-content">
+                            <span id="result-score-percent" class="score-percent">0%</span>
+                            <span id="result-score-fraction" class="score-fraction">0 / 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-icon">⏱️</span>
+                            <div class="stat-values">
+                                <span class="stat-label">Time Spent</span>
+                                <span id="stat-time" class="stat-num">00:00</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">🎯</span>
+                            <div class="stat-values">
+                                <span class="stat-label">Accuracy</span>
+                                <span id="stat-accuracy" class="stat-num">0%</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-icon">🔥</span>
+                            <div class="stat-values">
+                                <span class="stat-label">Difficulty</span>
+                                <span id="stat-difficulty" class="stat-num">Medium</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Feedback Alert -->
+                <div id="results-feedback-box" class="feedback-alert">
+                    <span id="feedback-alert-emoji" class="alert-emoji">🎉</span>
+                    <p id="feedback-alert-text">Excellent job! You demonstrated a deep understanding of this topic.</p>
+                </div>
+
+                <!-- Review Section -->
+                <div class="review-section">
+                    <h3>Review Questions</h3>
+                    <div id="review-container" class="review-accordion">
+                        <!-- Review items generated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="results-actions">
+                    <button id="export-quiz-json-btn" class="btn outline-btn">💾 Export Quiz JSON</button>
+                    <button id="export-quiz-md-btn" class="btn outline-btn">📝 Export Quiz MD</button>
+                    <button id="retake-quiz-btn" class="btn primary-btn">🔄 Retake Quiz</button>
+                    <button id="new-quiz-btn" class="btn primary-btn gradient-btn">✨ Create New Quiz</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Custom JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
